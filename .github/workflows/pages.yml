@@ -1,0 +1,26 @@
+name: Publish plots
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: plots-pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public sales marks
+        run: |
+          node sync.cjs
+          if test -f sales.cache; then cp sales.cache public/sales.json; elif test "$GITHUB_EVENT_NAME" = schedule; then exit 1; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
