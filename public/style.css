@@ -7,3 +7,8 @@ header{position:relative}#explore{position:absolute;right:16px;bottom:22px;backg
 @media(max-width:365px){#explore{font-size:11px;padding:0 6px}.estimate small{font-size:10px}}
 #explore{color:#234e3d}
 #layers,#sourceBar:not([hidden]){display:flex;gap:4px;padding:0 14px 9px}#layers button,#sourceBar button{font-size:12px;flex:auto;height:34px;padding:0 7px;border:1px solid #d5dacd}#sourceBar button{height:30px}#soldBtn{color:#883c3b}#soldBtn.active{background:#883c3b;color:white}dialog a{display:block;color:#234e3d;margin:15px 0}
+body,main{overscroll-behavior:none}#plan,#plan *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cad{font-size:13px;font-variant-numeric:tabular-nums;color:#516759;margin:-3px 0 6px}
+.cadbox{background:#edf1e8;border-radius:12px;padding:12px;margin:10px 0;text-align:center}.cadbox button{font-size:17px;user-select:text}.cadbox a{margin:0 0 4px}#legend{height:36px}#legend:before{display:none}
+@media(max-height:700px){header h1{display:none}header{padding:5px 12px}section{padding:6px 12px}#tabs{margin-top:4px}#sourceBar:not([hidden]){padding-bottom:4px}#controls button{height:34px}article{bottom:6px;padding:4px 12px}article .cta{margin:0 0 4px}#q{font-size:16px}}
+@media(max-width:740px){#q{font-size:16px}}

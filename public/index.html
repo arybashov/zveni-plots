@@ -1,15 +1,16 @@
 <!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Звени-Город · Участки</title>
-<link rel=stylesheet href="style.css">
+<link rel=stylesheet href="style.css?v=6">
 <body><aside><header><div><img src="mark.svg" width=48>Звени-Город<button id=fav aria-label="Избранное"></button></div><h1>Выбор участка</h1></header>
-<section><div class=row><label id=search><input id=q type=search placeholder="Номер участка" inputmode=numeric></label><button id=filterBtn>Площадь</button></div>
+<section><div class=row><label id=search><input id=q type=search placeholder="№ или кадастр"></label><button id=filterBtn>Площадь</button></div>
 <div class=row id=tabs><button id=mapTab>Карта</button><button id=listTab>Список</button><small id=count></small></div></section>
 <div id=sourceBar><button id=salesInfo>Продажи и бронь</button><button id=updateBtn aria-label="Обновить статусы">Обновить ↻</button></div>
 <div id=list></div></aside>
 <main><svg id=plan xmlns="http://www.w3.org/2000/svg"></svg>
-<div id=legend>Модель посёлка</div><div id=controls><button id=plus>+</button><button id=minus>−</button><button id=fit aria-label="Вся схема">⛶</button></div>
+<button id=legend onclick="focusLot()">К участку ↗</button><div id=controls><button id=plus>+</button><button id=minus>−</button><button id=fit aria-label="Вся схема">⛶</button></div>
 <article id=card></article></main>
 <dialog id=modal></dialog>
-<script src=data.js></script><script src=app.js></script></body></html>
+<script src=data.js?v=6></script><script src=registry.js></script><script src=app.js?v=6></script></body></html>
+
 
 
 
