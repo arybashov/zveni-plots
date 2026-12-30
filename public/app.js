@@ -30,11 +30,6 @@ return '<g '+(match?'data-id="'+t.id+'"':'')+'><polygon points="'+t.p.map(p=>p.j
 }).join('')+'<g id="signs" pointer-events="none"></g>'
 drawSigns()
 }
-// 84К-39, osm-api.json. Same east/south projection as extract.cjs.
-const route=[[-551,-179],[-339,-172],[-300,-172],[-168,-177],[-127,-177],[658,-141],[689,-142]]
- .map(([x,y])=>[x-.75*y,y+.75*x]).join(' ')
-const road='<g pointer-events="none" fill="none" stroke-linejoin="round">'+
- ['#faf5e5','#918977','#fff9de'].map((stroke,i)=>'<polyline points="'+route+'" stroke="'+stroke+'" stroke-width="'+[19,13,1.4][i]+'" '+(i===2?'stroke-dasharray="9 7"':'')+'/>').join('')+'</g>'
 function drawSigns(){
  const layer=plan.querySelector('#signs')
  if(!layer)return
@@ -44,8 +39,11 @@ function drawSigns(){
   const village=scale>1
  ? '<g transform="translate(-35 -303) scale('+1/scale+')"><path d="M0 0 L-30 4" stroke="#244d3b" stroke-width="2"/><circle r="3" fill="white" stroke="#244d3b" stroke-width="2"/><rect x="-169" y="-9" width="140" height="27" rx="7" fill="#244d3b" stroke="white"/><text x="-99" y="4" style="font-size:12px;fill:white">↖ д. Тихонькая</text></g>'
  : sign(-35,-303,140,'↖ д. Тихонькая','#244d3b')
- layer.innerHTML=village+
- sign(152,-152,86,'Катунь ↗','#28657b')+
+ // Junctions on the model highway and the western track.
+ const exits=[[-10,-288],[22,-261],[95,-199],[168,-138],[240,-76],[313,-14],[-291,4]]
+ const arrows=exits.map(([x,y],i)=>'<g transform="translate('+x+' '+y+') rotate('+(i===6?-48:37)+') scale('+Math.min(1.6,.8/scale)+')"><title>Выезд по схеме проекта</title><path d="M0 -6 L7 3 H3 V10 H-3 V3 H-7 Z" fill="#204839" stroke="white" stroke-width="1.5"/></g>').join('')
+ layer.innerHTML=arrows+village+
+ sign(136,-165,86,'Катунь ↗','#28657b')+
  '<g transform="translate(57 -230) rotate(39.5) scale('+Math.min(1.7,1/scale)+')"><rect x="-23" y="-8" width="46" height="16" rx="4" fill="#655f53"/><text fill="white">84К-39</text></g>'
 }
 let seed=17,rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -140,7 +138,7 @@ if(location.hash.includes('tgWebAppVersion')){
  sdk.onload=()=>{const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();if(tg?.isVersionAtLeast('7.7'))tg.disableVerticalSwipes?.()}
  document.head.append(sdk)
 }
-refresh()
+render();fit.onclick()
 
 
 var report
