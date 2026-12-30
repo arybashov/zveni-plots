@@ -24,10 +24,29 @@ count.textContent=rows.length+' из '+homes.length
 const empty='<p>Нет подходящих участков</p><button class=cta onclick="resetAll()">Сбросить фильтры</button>'
 list.innerHTML=[...rows].sort((a,b)=>(a.num||"99").localeCompare(b.num||"99")).map(t=>'<div class="item '+(t===current?'chosen':'')+'" data-id="'+t.id+'">'+summary(t)+'</div>').join('')||empty
 card.innerHTML=current?summary(current)+'<button class=cta onclick="detail()">Подробнее об участке →</button>':empty
-plan.innerHTML=forest+plots.map((t,i)=>{
+plan.innerHTML=forest+road+plots.map((t,i)=>{
 let park=i>=69,active=t===current,match=rows.includes(t),color=park?'#80a27b':active?'#ba582d':t.sale==='sold'?'#d29691':t.sale==='reserved'?'#f6ce83':!t.num?'#d5d9d4':match?['#c8dbae','#d4e4bc','#bfd6ac'][i%3]:'#e3e5d7'
 return '<g '+(match?'data-id="'+t.id+'"':'')+'><polygon points="'+t.p.map(p=>p.join(',')).join(' ')+'" fill="'+color+'" stroke="'+(active?'#873915':'#829571')+'" stroke-width=".9"/><text x="'+t.x+'" y="'+t.y+'" fill="'+(active||park?'white':match?'#264b34':'#afb3a3')+'">'+(park?(i===69?'Парк':''):(t.num||t.id))+'</text>'+(saved.includes(t.id)?'<circle cx="'+t.x+'" cy="'+(t.y-9)+'" r="2.6" fill="#ec923a"/>':'')+'</g>'
-}).join('')
+}).join('')+'<g id="signs" pointer-events="none"></g>'
+drawSigns()
+}
+// 84К-39, osm-api.json. Same east/south projection as extract.cjs.
+const route=[[-551,-179],[-339,-172],[-300,-172],[-168,-177],[-127,-177],[658,-141],[689,-142]]
+ .map(([x,y])=>[x-.75*y,y+.75*x]).join(' ')
+const road='<g pointer-events="none" fill="none" stroke-linejoin="round">'+
+ ['#faf5e5','#918977','#fff9de'].map((stroke,i)=>'<polyline points="'+route+'" stroke="'+stroke+'" stroke-width="'+[19,13,1.4][i]+'" '+(i===2?'stroke-dasharray="9 7"':'')+'/>').join('')+'</g>'
+function drawSigns(){
+ const layer=plan.querySelector('#signs')
+ if(!layer)return
+ function sign(x,y,w,title,color){
+  return '<g transform="translate('+x+' '+y+') scale('+1/scale+')"><path d="M0 0 L12 -17" stroke="'+color+'" stroke-width="2"/><circle r="3" fill="white" stroke="'+color+'" stroke-width="2"/><rect x="-18" y="-43" width="'+w+'" height="27" rx="7" fill="'+color+'" stroke="white"/><text x="'+(w/2-18)+'" y="-30" style="font-size:12px;fill:white">'+title+'</text></g>'
+ }
+  const village=scale>1
+ ? '<g transform="translate(-35 -303) scale('+1/scale+')"><path d="M0 0 L-30 4" stroke="#244d3b" stroke-width="2"/><circle r="3" fill="white" stroke="#244d3b" stroke-width="2"/><rect x="-169" y="-9" width="140" height="27" rx="7" fill="#244d3b" stroke="white"/><text x="-99" y="4" style="font-size:12px;fill:white">↖ д. Тихонькая</text></g>'
+ : sign(-35,-303,140,'↖ д. Тихонькая','#244d3b')
+ layer.innerHTML=village+
+ sign(152,-152,86,'Катунь ↗','#28657b')+
+ '<g transform="translate(57 -230) rotate(39.5) scale('+Math.min(1.7,1/scale)+')"><rect x="-23" y="-8" width="46" height="16" rx="4" fill="#655f53"/><text fill="white">84К-39</text></g>'
 }
 let seed=17,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const forest='<defs><pattern id="trees" width="170" height="170" patternUnits="userSpaceOnUse">'+Array.from({length:210},()=>'<circle cx="'+rand()*170+'" cy="'+rand()*170+'" r="'+(4+rand()*9)+'" fill="'+['#a3bc91','#8ba67b','#cedcb7'][Math.floor(rand()*3)]+'" opacity=".38"/>').join('')+'</pattern></defs><rect x="-3000" y="-3000" width="6000" height="6000" fill="url(#trees)"/>'+plots.map(t=>'<polygon points="'+t.p.join(' ')+'" stroke="#f8f3e5" stroke-linejoin="round" stroke-width="21" fill="#f8f3e5"/>').join('')
@@ -39,6 +58,7 @@ const nearest=homes.reduce((a,b)=>Math.hypot((cx-a.x)/padX,(cy-a.y)/padY)<Math.h
 cx=Math.max(nearest.x-padX,Math.min(cx,nearest.x+padX))
 cy=Math.max(nearest.y-padY,Math.min(cy,nearest.y+padY))
 plan.setAttribute('viewBox',[cx-w/2,cy-h/2+card.offsetHeight/2/scale,w,h].join(' '))
+drawSigns()
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let motion=0
@@ -67,7 +87,7 @@ function focusLot(){
  if(reduced.matches||!plan.hasAttribute('viewBox'))step(start+duration+1)
  else motion=requestAnimationFrame(step)
 }
-fit.onclick=()=>{cancelAnimationFrame(motion);cx=10;cy=-25;scale=Math.max(.2,Math.min(plan.clientWidth/850,(plan.clientHeight-card.offsetHeight-60)/540));view()}
+fit.onclick=()=>{cancelAnimationFrame(motion);cx=10;scale=Math.max(.15,Math.min(plan.clientWidth/860,(plan.clientHeight-card.offsetHeight-135)/550));cy=-53-27/scale;view()}
 function zoom(f){cancelAnimationFrame(motion);scale=Math.max(.25,Math.min(6,scale*f));view()}
 plus.onclick=()=>zoom(1.35);minus.onclick=()=>zoom(1/1.35)
 plan.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)}
@@ -156,6 +176,7 @@ updateBtn.onclick=()=>checkSales(true)
 setInterval(()=>{if(!document.hidden)checkSales()},60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSales()})
 checkSales()
+
 
 
 

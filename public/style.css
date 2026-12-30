@@ -12,3 +12,5 @@ body,main{overscroll-behavior:none}#plan,#plan *{touch-action:none;user-select:n
 .cadbox{background:#edf1e8;border-radius:12px;padding:12px;margin:10px 0;text-align:center}.cadbox button{font-size:17px;user-select:text}.cadbox a{margin:0 0 4px}#legend{height:36px}#legend:before{display:none}
 @media(max-height:700px){header h1{display:none}header{padding:5px 12px}section{padding:6px 12px}#tabs{margin-top:4px}#sourceBar:not([hidden]){padding-bottom:4px}#controls button{height:34px}article{bottom:6px;padding:4px 12px}article .cta{margin:0 0 4px}#q{font-size:16px}}
 @media(max-width:740px){#q{font-size:16px}}
+#overview{position:absolute;top:16px;left:142px;height:36px;border-radius:20px;background:#fffef9;font-size:12px;box-shadow:0 4px 20px #243a2820}@media(max-width:740px){#overview{top:12px;left:134px}}
+#osm{position:absolute;bottom:2px;right:5px;font:10px Arial;color:#294032;background:#fffef9db;border-radius:4px;padding:0 3px;text-decoration:none}@media(max-height:700px){#osm{bottom:auto;top:0}}
